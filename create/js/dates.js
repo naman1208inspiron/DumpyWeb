@@ -21,5 +21,5 @@ export const DATES = [
   { id: 'side', name: 'Tall', d(g, p, { e, year, ink }) { const d = on(p), t = (year ? MONTHS[d.getMonth()] : `${d.getDate()} ${MONTHS[d.getMonth()]}`).toUpperCase(), k = out(e / .22); g.translate(56, H - 80 + (1 - k) * 60); g.rotate(-Math.PI / 2); g.globalAlpha *= k; shade(g, 26, 'rgba(0,0,0,.5)', ink); g.letterSpacing = '6px'; say(g, t, 0, 128, '170px SixCaps', ink, 'left'); g.letterSpacing = '0px'; } },
 ];
 /** What suits a style when nobody has chosen. */
-export const datesFor = style => ({ shutter: 'camera', slices: 'side', pile: 'calendar', reel: 'camera', poster: 'none', posted: 'stamp', diary: 'calendar', roll: 'camera', dark: 'side', cutout: 'side', keepsake: 'stamp', picnic: 'calendar', tunnel: 'script', flash: 'script' }[style] || 'line');
+export const datesFor = style => ({ shutter: 'camera', slices: 'side', pile: 'calendar', reel: 'camera', poster: 'none', posted: 'stamp', diary: 'calendar', roll: 'camera', dark: 'side', cutout: 'side', keepsake: 'stamp', picnic: 'calendar', tunnel: 'script', flash: 'script', lag: 'camera', months: 'none' }[style] || 'line');
 export function drawDate(id, g, p, x) { const s = DATES.find(d => d.id === id); if (!s || !p) return; g.save(); s.d(g, p, x); g.restore(); }

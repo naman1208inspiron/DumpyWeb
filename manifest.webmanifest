@@ -2,7 +2,7 @@
  "id": "./",
  "name": "Dumpy",
  "short_name": "Dumpy",
- "description": "Your photos as a globe, your year in pictures, and recap videos. Photos never leave your device.",
+ "description": "Your photos as a globe, your year in pictures, and rewind videos. Photos never leave your device.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

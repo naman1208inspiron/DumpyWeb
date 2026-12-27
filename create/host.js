@@ -56,6 +56,8 @@
     const q = new URLSearchParams(u.split('?')[1]), id = q.get('id'), none = () => new Response(null, { status: 404 }); if (id[0] !== 'v' || !await enough(id)) return none(); try { return new Response(await still(id, q.get('at') / 1000, +q.get('s') || 1080)); } catch { return none(); }
   };
 
+  window.filmOf = window.dumpyFilm || (id => '/phone/video?id=' + id);
+
   // A mouse and keys instead of fingers: scrolling resizes what is chosen, with Shift it turns.
   const hold = Element.prototype.setPointerCapture; Element.prototype.setPointerCapture = function (id) { if (id < 9e5) hold.call(this, id); };
   const chosen = () => document.querySelector('.sel'), key = t => [...document.querySelectorAll('.sel button')].find(b => b.textContent === t)?.click();

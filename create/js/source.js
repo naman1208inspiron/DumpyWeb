@@ -9,7 +9,7 @@ export const lite = onPhone && /Android/.test(navigator.userAgent) && (new URLSe
 const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error('Could not read this photo'); return r; }, picture = async u => createImageBitmap(await (await get(u)).blob());
 const Phone = {
   access: () => bridge.access(), ask: () => call('ask'), settings: () => bridge.settings(), opened: () => bridge.opened(), reminding: () => bridge.reminding(), remind: on => call('remind', on), awake: on => bridge.awake(on),
-  async list(from, to) { return (await (await get(`/phone/list?from=${from}&to=${to}`)).json()).map(([id, t, w, h, path, name, fav]) => ({ id, t, w, h, path, name, fav: !!fav, video: id[0] === 'v' })); },
+  async list(from, to) { return (await (await get(`/phone/list?from=${from}&to=${to}`)).json()).map(([id, t, w, h, path, name, fav, film]) => ({ id, t, w, h, path, name, fav: !!fav, video: id[0] === 'v', film: !!film })); },
   async look(p) { const r = await get(`/phone/thumb?id=${p.id}&s=256&faces=1`); p.faces = +r.headers.get('X-Faces') || 0; return createImageBitmap(await r.blob()); },
   url: p => window.dumpyThumb(p.id), photo: (p, s) => picture(`/phone/photo?id=${p.id}&s=${s}`),
   /** One picture out of a video, `at` seconds from its start. */
