@@ -1,0 +1,1 @@
+window.StrewnPhone.leave = () => parent.dumpy.leave(); window.StrewnPhone.web = true; addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.home') && !document.querySelector('.sheet')) parent.dumpy.leave(); });

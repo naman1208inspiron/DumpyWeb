@@ -1,0 +1,1 @@
+@media(min-width:900px){.home>.top{display:flex;grid-column:1/-1;grid-row:auto}.home h1{grid-row:2}.home h1+.lead{grid-row:3}.home>.glass{grid-row:2/4}html,body{background:#060607}}.home{scrollbar-width:none}.home::-webkit-scrollbar{display:none}
