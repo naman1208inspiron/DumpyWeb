@@ -189,6 +189,7 @@ function glide(o) {
 }
 
 // ---- saving ----
+const STOPPED = 'The video stopped halfway. Close other apps and try again.'; // an encoder that hangs says nothing by itself
 const CODECS = [['avc1.640028', 1], ['avc1.4d0028', 1], ['avc1.42e028', 1], ['avc1.42e01f', 2 / 3]];
 export async function canEncode() { if (!globalThis.VideoEncoder) return null; for (const [codec, k] of CODECS) { const c = { codec, width: W * k, height: H * k, bitrate: 9e6 * k, framerate: FPS, avc: { format: 'avc' }, latencyMode: 'quality' }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) return { c, k }; } catch { /* next */ } } return null; }
 const soundConfig = { codec: 'mp4a.40.2', sampleRate: 44100, numberOfChannels: 2, bitrate: 160000 };
@@ -198,8 +199,8 @@ export async function record(f, { load, picture, sound, progress = () => {}, sto
   const plan = await canEncode(); if (!plan && native) return recordNative(f, { load, picture, sound, progress, stopped, native }); if (!plan) throw new Error('This device cannot make videos yet. Update it and try again.'); const cv = document.createElement('canvas'); cv.width = plan.c.width; cv.height = plan.c.height; const g = cv.getContext('2d', { alpha: false }), frames = Math.round(f.dur * FPS), video = { kind: 'video', scale: 90000, samples: [], w: cv.width, h: cv.height }; let bad = null;
   const enc = new VideoEncoder({ error: e => { bad = e; }, output: (c, m) => { const d = new Uint8Array(c.byteLength); c.copyTo(d); video.samples.push({ data: d, dur: 90000 / FPS, key: c.type === 'key' }); if (m?.decoderConfig?.description && !video.config) { const x = m.decoderConfig.description; video.config = new Uint8Array(x.buffer ? x.buffer.slice(x.byteOffset, x.byteOffset + x.byteLength) : x.slice(0)); } } }); enc.configure(plan.c);
   try {
-    for (let i = 0; i < frames; i++) { if (stopped()) return null; if (bad) throw bad; const t = i / FPS; await load(f.needs(t)); g.setTransform(plan.k, 0, 0, plan.k, 0, 0); g.imageSmoothingQuality = 'high'; f.paint(g, t, picture, plan.k); const v = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) }); enc.encode(v, { keyFrame: i % 60 === 0 }); v.close(); while (enc.encodeQueueSize > 3 && !bad) await new Promise(r => setTimeout(r, 1)); if (i % 6 === 0) { progress(i / frames); await new Promise(r => setTimeout(r)); } }
-    await enc.flush(); if (bad) throw bad;
+    for (let i = 0; i < frames; i++) { if (stopped()) return null; if (bad) throw bad; const t = i / FPS; await load(f.needs(t)); g.setTransform(plan.k, 0, 0, plan.k, 0, 0); g.imageSmoothingQuality = 'high'; f.paint(g, t, picture, plan.k); const v = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) }); enc.encode(v, { keyFrame: i % 60 === 0 }); v.close(); for (const since = performance.now(); enc.encodeQueueSize > 3 && !bad;) { if (performance.now() - since > 30000) throw new Error(STOPPED); await new Promise(r => setTimeout(r, 1)); } if (i % 6 === 0) { progress(i / frames); await new Promise(r => setTimeout(r)); } }
+    let t; await Promise.race([enc.flush(), new Promise((_, no) => { t = setTimeout(no, 60000, new Error(STOPPED)); })]).finally(() => clearTimeout(t)); if (bad) throw bad;
   } finally { if (enc.state !== 'closed') enc.close(); f.free?.(); cv.width = 0; }
   return mp4([video, ...await soundTrack(sound, native)]);
 }
