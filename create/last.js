@@ -1,1 +1,1 @@
-window.StrewnPhone.leave = () => parent.dumpy.leave(); window.StrewnPhone.web = true; addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.home') && !document.querySelector('.sheet')) parent.dumpy.leave(); });
+window.StrewnPhone.leave = () => parent.dumpy.leave(); window.StrewnPhone.go = p => parent.dumpy.leave(p); window.StrewnPhone.web = true; addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.home.start') && !document.querySelector('.done') && !e.defaultPrevented) parent.dumpy.leave(); }, true);
